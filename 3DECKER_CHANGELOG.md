@@ -19,6 +19,8 @@ it matters.
 - **Scene Safety Check** with **Max 3D Strength Cut** and **Max Convergence Raise**: checks every scene at its cut and only steps in for risky ones (deep detailed backgrounds, lots of movement, shaky depth, extreme pop-out, objects cut off at the frame edge). Off by default.
 - **Auto Convergence per Scene** with **Mode** and **Share in Front**: instead of one Convergence per shot type, every scene gets its own, decided at the cut and held for the whole scene. "front" puts the same share of the picture in front of the screen every scene; "subject" places the main character at the screen with the background behind, like real 3D films. Off by default; not yet tested on a full movie.
 
+**Fixed: a finished conversion could lose its finishing steps if another program was reading the file at the last second.** At the very end, 3DECKER renames the finished file; if something else had it open at that moment (a Shield preview copy, an antivirus scan, a player), the rename gave up after 8 seconds and the movie was left without its Dolby Vision, 3D tag and restored audio/subtitles (this happened to a 7-hour Mario run). It now waits up to 10 minutes for the file to be released and says so in the log.
+
 **Good to know:** the checks that judge a scene *before* the 3D is made could not catch every bad scene (for example Mario's 16:49 workshop with depth reset). A "measure, then fix" step that checks the real finished 3D is being built for that.
 
 ## Update — November 27, 2026

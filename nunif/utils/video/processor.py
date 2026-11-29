@@ -70,17 +70,32 @@ def make_error_file_path(output_path):
     return path.join(path.dirname(output_path), "_error_" + path.basename(output_path))
 
 
-def try_replace(output_path_tmp, output_path):
-    try_count = 4
-    while try_count >= 0:
+def try_replace(output_path_tmp, output_path, max_wait=600.0):
+    # 3DECKER ADR-512: real incident 2026-11-28 -- a 7-hour full movie finished, then this
+    # rename failed (WinError 32) because 3DECKER Auto Preview was copying the 12 GB _tmp_
+    # file at that moment; the old 4 x 2 s retry gave up and every finishing step (Dolby
+    # Vision, 3D tag, audio/subtitle restore) was skipped. Keep retrying for up to 10 minutes
+    # (a preview copy, an antivirus scan or a player holding the file all end on their own).
+    start = time.time()
+    warned = False
+    while True:
         try:
             os.replace(output_path_tmp, output_path)
+            if warned:
+                print("[iw3] finished file renamed after waiting for it to be released", file=sys.stderr)
             break
-        except:  # noqa
-            time.sleep(2)
-            try_count -= 1
-            if try_count <= 0:
+        except PermissionError:  # file in use by another program: wait it out
+            if time.time() - start >= max_wait:
                 raise
+            if not warned:
+                warned = True
+                print(f"[iw3] finished file is in use by another program (e.g. a preview copy); "
+                      f"retrying the rename for up to {max_wait / 60:.0f} minutes...", file=sys.stderr)
+            time.sleep(5)
+        except Exception:  # noqa -- any other error: the original short retry (~8 s)
+            if time.time() - start >= 8:
+                raise
+            time.sleep(2)
 
 
 def test_audio_copy(input_path, output_path):
